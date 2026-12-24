@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Зарплата">
+<title>Зарплата</title>
+<style>
+  :root {
+    --bg: #000;
+    --card: #111;
+    --border: #222;
+    --text: #fff;
+    --muted: #888;
+    --accent: #00e676;
+    --accent2: #40c4ff;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px 16px 120px;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+  h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 4px 0 16px;
+    text-align: center;
+    letter-spacing: 2px;
+  }
+  .warn {
+    background: #2a1a00;
+    border: 1px solid #553a00;
+    color: #ffb84d;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  input {
+    width: 100%;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  input:focus { border-color: var(--accent); }
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  .field { margin-bottom: 12px; }
+  .row { display: flex; gap: 10px; }
+  .row .field { flex: 1; }
+  .btn {
+    width: 100%;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: opacity 0.2s;
+  }
+  .btn:active { opacity: 0.7; }
+  .preview {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding: 10px;
+    background: #0a0a0a;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    display: none;
+    line-height: 1.6;
+  }
+  .preview b { color: var(--accent); font-size: 17px; }
+  .section-title {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin: 22px 0 10px;
+    letter-spacing: 1.5px;
+  }
+  .periods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .period-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .period-card.p2 { border-color: #1a3a4a; }
+  .p-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .p-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .p-amount {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .period-card.p2 .p-amount { color: var(--accent2); }
+  .p-count { font-size: 11px; color: var(--muted); }
+  .menu-row { display: flex; gap: 10px; }
+  .menu-btn {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .menu-btn:active { background: #1a1a1a; }
+  .menu-btn.danger { color: #f66; }
+  .group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 18px 0 8px 4px;
+  }
+  .group-subtotal {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ccc;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .shift {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    animation: slide 0.2s ease;
+  }
+  @keyframes slide { from { opacity: 0; transform: translateY(-4px); } }
+  .shift-info { flex: 1; min-width: 0; }
+  .shift-date { font-size: 14px; font-weight: 600; }
+  .shift-details {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+  .shift-right {
+    display: flex;
+    align-items: center;
+    margin-left: 8px;
+  }
+  .shift-amount-wrap { text-align: right; }
+  .shift-amount {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .shift-pay {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .del {
+    background: none;
+    border: none;
+    color: #333;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 2px 4px 2px 8px;
+    line-height: 1;
+  }
+  .del:active { color: #f44; }
+  .total {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: #0a0a0a;
+    border-top: 1px solid var(--border);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .total-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .total-col.right { align-items: flex-end; text-align: right; }
+  .total-divider {
+    width: 1px;
+    align-self: stretch;
+    background: var(--border);
+    margin: 2px 0;
+  }
+  .total-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+    white-space: nowrap;
+  }
+  .total-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .total-value.p2 { color: var(--accent2); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; font-size: 14px; }
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-120px);
+    background: var(--accent);
+    color: #000;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 1000;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { background: #f44; color: #fff; }
+</style>
+</head>
+<body>
+
+<h1>ЗАРПЛАТА</h1>
+
+<div class="warn" id="warn" style="display:none">
+  ⚠️ Браузер не даёт сохранять данные. Открой файл через Chrome, или добавь на главный экран. Пока используй экспорт для бэкапа.
+</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field">
+      <label>Часы</label>
+      <input type="number" id="hours" inputmode="decimal" placeholder="8" min="0" step="0.5">
+    </div>
+    <div class="field">
+      <label>Людей</label>
+      <input type="number" id="people" inputmode="numeric" placeholder="3" min="1" step="1">
+    </div>
+  </div>
+  <div class="field">
+    <label>Продажи, ₽</label>
+    <input type="number" id="sales" inputmode="decimal" placeholder="50000" min="0" step="0.01">
+  </div>
+  <div class="field">
+    <label>Дата</label>
+    <input type="date" id="date">
+  </div>
+  <div class="preview" id="preview"></div>
+  <button class="btn" id="add">ДОБАВИТЬ СМЕНУ</button>
+</div>
+
+<div class="periods">
+  <div class="period-card">
+    <div class="p-title">1–15 числа</div>
+    <div class="p-sub">выплата 25-го</div>
+    <div class="p-amount" id="p1total">0 ₽</div>
+    <div class="p-count" id="p1count">смен: 0</div>
+  </div>
+  <div class="period-card p2">
+    <div class="p-title">16–31 числа</div>
+    <div class="p-sub">выплата 10-го</div>
+    <div class="p-amount" id="p2total">0 ₽</div>
+    <div class="p-count" id="p2count">смен: 0</div>
+  </div>
+</div>
+
+<div class="section-title">Управление</div>
+<div class="menu-row">
+  <button class="menu-btn" id="exportBtn">Экспорт</button>
+  <button class="menu-btn" id="importBtn">Импорт</button>
+  <button class="menu-btn danger" id="clearBtn">Очистить</button>
+</div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+
+<div class="section-title">Смены</div>
+<div id="list"></div>
+
+<div class="total">
+  <div class="total-col">
+    <span class="total-label">25 числа · 1–15</span>
+    <span class="total-value" id="total25">0 ₽</span>
+  </div>
+  <div class="total-divider"></div>
+  <div class="total-col right">
+    <span class="total-label">10 числа · 16–31</span>
+    <span class="total-value p2" id="total10">0 ₽</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RATE = 250;
+const PERCENT = 0.02;
+const STORAGE_KEY = 'salary_shifts_v1'; // тот же ключ — старые данные подхватятся
+
+let shifts = [];
+
+const hoursEl = document.getElementById('hours');
+const salesEl = document.getElementById('sales');
+const peopleEl = document.getElementById('people');
+const dateEl = document.getElementById('date');
+const previewEl = document.getElementById('preview');
+const listEl = document.getElementById('list');
+const p1totalEl = document.getElementById('p1total');
+const p1countEl = document.getElementById('p1count');
+const p2totalEl = document.getElementById('p2total');
+const p2countEl = document.getElementById('p2count');
+const total25El = document.getElementById('total25');
+const total10El = document.getElementById('total10');
+const toastEl = document.getElementById('toast');
+const warnEl = document.getElementById('warn');
+const importFileEl = document.getElementById('importFile');
+
+function storageAvailable() {
+  try {
+    const t = '__t__';
+    localStorage.setItem(t, t);
+    localStorage.removeItem(t);
+    return true;
+  } catch (e) { return false; }
+}
+const HAS_STORAGE = storageAvailable();
+if (!HAS_STORAGE) warnEl.style.display = 'block';
+
+function toast(msg, ok = true) {
+  toastEl.textContent = msg;
+  toastEl.className = 'toast show' + (ok ? '' : ' err');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+}
+
+function load() {
+  if (!HAS_STORAGE) return;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) shifts = parsed;
+    }
+  } catch (e) { shifts = []; }
+}
+
+function save() {
+  if (!HAS_STORAGE) { toast('Хранилище недоступно', false); return false; }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
+    return true;
+  } catch (e) {
+    toast('Ошибка сохранения', false);
+    return false;
+  }
+}
+
+function num(el) { return parseFloat(String(el.value || '').replace(',', '.')) || 0; }
+function fmtMoney(n) { return Math.round(n).toLocaleString('ru-RU') + ' ₽'; }
+function fmtNum(n) { return Math.round(n).toLocaleString('ru-RU'); }
+
+const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+function formatDate(str) {
+  if (!str) return '';
+  const [, m, d] = str.split('-');
+  return `${parseInt(d)} ${MONTHS_SHORT[parseInt(m)-1]}`;
+}
+
+function calc(hours, sales, people) {
+  const hourly = hours * RATE;
+  const bonus = people > 0 ? (sales * PERCENT) / people : 0;
+  return { hourly, bonus, total: hourly + bonus };
+}
+
+function periodOf(dateStr) {
+  const d = parseInt(dateStr.split('-')[2]);
+  return d <= 15 ? 1 : 2;
+}
+
+function payoutInfo(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (d <= 15) {
+    return {
+      period: 1,
+      date: `25.${String(m).padStart(2,'0')}`,
+      sortKey: `${y}-${String(m).padStart(2,'0')}-25`
+    };
+  }
+  let nm = m + 1, ny = y;
+  if (nm > 12) { nm = 1; ny++; }
+  return {
+    period: 2,
+    date: `10.${String(nm).padStart(2,'0')}`,
+    sortKey: `${ny}-${String(nm).padStart(2,'0')}-10`
+  };
+}
+
+function renderPreview() {
+  const h = num(hoursEl);
+  const s = num(salesEl);
+  const p = Math.round(num(peopleEl));
+  if (!h || !p) { previewEl.style.display = 'none'; return; }
+  const c = calc(h, s, p);
+  const dateStr = dateEl.value || new Date().toISOString().slice(0,10);
+  const pi = payoutInfo(dateStr);
+  previewEl.style.display = 'block';
+  previewEl.innerHTML =
+    `Смена: <b>${fmtMoney(c.total)}</b><br>` +
+    `${fmtMoney(c.hourly)} часы + ${fmtMoney(c.bonus)} с продаж<br>` +
+    `<span style="color:#666">${pi.period === 1 ? 'Выплата 25-го' : 'Выплата 10-го'} (${pi.date})</span>`;
+}
+
+function renderList() {
+  if (!shifts.length) {
+    listEl.innerHTML = '<div class="empty">Пока нет смен</div>';
+    p1totalEl.textContent = '0 ₽'; p1countEl.textContent = 'смен: 0';
+    p2totalEl.textContent = '0 ₽'; p2countEl.textContent = 'смен: 0';
+    total25El.textContent = '0 ₽';
+    total10El.textContent = '0 ₽';
+    return;
+  }
+
+  // Общие отдельные итоги по 1–15 и 16–31
+  let sum25 = 0, sum10 = 0, cnt25 = 0, cnt10 = 0;
+
+  // Группируем по месяцу и периоду, чтобы у каждой выплаты был свой подытог
+  const groupsMap = new Map();
+
+  shifts.forEach(s => {
+    const c = calc(s.hours, s.sales, s.people);
+    const pi = payoutInfo(s.date);
+    if (pi.period === 1) { sum25 += c.total; cnt25++; }
+    else { sum10 += c.total; cnt10++; }
+
+    const [y, m] = s.date.split('-');
+    const key = `${y}-${m}-${pi.period}`;
+    if (!groupsMap.has(key)) {
+      groupsMap.set(key, {
+        year: Number(y),
+        month: Number(m),
+        period: pi.period,
+        payoutDate: pi.date,
+        sortKey: pi.sortKey,
+        items: [],
+        subtotal: 0
+      });
+    }
+    const g = groupsMap.get(key);
+    g.items.push({ ...s, calc: c, payoutDate: pi.date });
+    g.subtotal += c.total;
+  });
+
+  p1totalEl.textContent = fmtMoney(sum25);
+  p1countEl.textContent = 'смен: ' + cnt25;
+  p2totalEl.textContent = fmtMoney(sum10);
+  p2countEl.textContent = 'смен: ' + cnt10;
+  total25El.textContent = fmtMoney(sum25);
+  total10El.textContent = fmtMoney(sum10);
+
+  const groups = [...groupsMap.values()].sort((a, b) => {
+    // Сначала более новые выплаты сверху
+    return b.sortKey.localeCompare(a.sortKey);
+  });
+
+  listEl.innerHTML = groups.map(g => {
+    const monthName = MONTHS_GEN[g.month - 1];
+    const range = g.period === 1 ? '1–15' : '16–31';
+    const payLabel = g.period === 1 ? 'выплата 25-' : 'выплата 10-';
+    const payDay = g.period === 1 ? 'го' : 'го';
+    const headerTitle = `${range} ${monthName} · ${g.period === 1 ? 'выплата 25-го' : 'выплата 10-го'} (${g.payoutDate})`;
+
+    const itemsHtml = g.items
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map(s => `
+        <div class="shift">
+          <div class="shift-info">
+            <div class="shift-date">${formatDate(s.date)}</div>
+            <div class="shift-details">${s.hours} ч · ${s.people} чел · ${fmtNum(s.sales)} ₽</div>
+          </div>
+          <div class="shift-right">
+            <div class="shift-amount-wrap">
+              <div class="shift-amount">${fmtMoney(s.calc.total)}</div>
+              <div class="shift-pay">→ ${s.payoutDate}</div>
+            </div>
+            <button class="del" data-id="${s.id}" aria-label="Удалить">×</button>
+          </div>
+        </div>
+      `).join('');
+
+    return `
+      <div class="group-header">
+        <span>${headerTitle}</span>
+        <span class="group-subtotal">${fmtMoney(g.subtotal)}</span>
+      </div>
+      ${itemsHtml}
+    `;
+  }).join('');
+}
+
+[hoursEl, salesEl, peopleEl, dateEl].forEach(el => el.addEventListener('input', renderPreview));
+
+document.getElementById('add').addEventListener('click', () => {
+  const h = num(hoursEl);
+  const s = num(salesEl);
+  const p = Math.round(num(peopleEl));
+  if (!h || h <= 0) { toast('Введите часы', false); return; }
+  if (!p || p <= 0) { toast('Введите кол-во людей', false); return; }
+
+  shifts.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    date: dateEl.value || new Date().toISOString().slice(0, 10),
+    hours: h,
+    sales: s,
+    people: p
+  });
+  if (save()) toast('Сохранено ✓');
+  renderList();
+
+  hoursEl.value = '';
+  salesEl.value = '';
+  peopleEl.value = '';
+  previewEl.style.display = 'none';
+  hoursEl.focus();
+});
+
+listEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.del');
+  if (!btn) return;
+  if (!confirm('Удалить смену?')) return;
+  shifts = shifts.filter(s => s.id !== btn.dataset.id);
+  if (save()) toast('Удалено');
+  renderList();
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const data = JSON.stringify(shifts, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'salary-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Файл сохранён');
+});
+
+document.getElementById('importBtn').addEventListener('click', () => importFileEl.click());
+
+importFileEl.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data)) throw new Error('bad');
+      if (!confirm(`Импортировать ${data.length} смен? Текущие данные заменятся.`)) return;
+      shifts = data;
+      if (save()) toast('Импортировано ✓');
+      renderList();
+    } catch (err) { toast('Ошибка импорта', false); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  if (!shifts.length) { toast('Уже пусто'); return; }
+  if (!confirm('Удалить ВСЕ смены? Это нельзя отменить.')) return;
+  shifts = [];
+  if (save()) toast('Очищено');
+  renderList();
+});
+
+dateEl.value = new Date().toISOString().slice(0, 10);
+load();
+renderList();
+</script>
+</body>
+</html>
