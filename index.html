@@ -5,7 +5,7 @@
 try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.documentElement.setAttribute('data-theme', __t); } catch(e){}
 </script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -20,6 +20,7 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
     --muted: #888;
     --accent: #00e676;
     --accent2: #40c4ff;
+    --kb: 0px;
     color-scheme: dark;
   }
   [data-theme="green"]  { --accent: #00e676; --accent2: #40c4ff; }
@@ -43,6 +44,8 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
   }
+  body.no-scroll { overflow: hidden; }
+
   .header {
     display: flex;
     align-items: center;
@@ -115,7 +118,6 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
   .row { display: flex; gap: 10px; }
   .row .field { flex: 1; }
 
-  /* Кастомный выбор даты */
   .date-display {
     width: 100%;
     background: #000;
@@ -167,6 +169,22 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
     letter-spacing: 0.3px;
   }
   .btn-secondary:active { color: var(--text); border-color: #444; }
+  .btn-danger {
+    width: 100%;
+    background: #f44;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s;
+  }
+  .btn-danger:active { opacity: 0.7; }
+
   .preview {
     text-align: center;
     font-size: 13px;
@@ -383,7 +401,7 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
   .sheet-overlay.open { opacity: 1; pointer-events: auto; }
   .sheet {
     position: fixed;
-    bottom: 0;
+    bottom: var(--kb, 0px);
     left: 50%;
     transform: translateX(-50%) translateY(100%);
     width: 100%;
@@ -392,8 +410,8 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
     border-top: 1px solid var(--border);
     border-radius: 20px 20px 0 0;
     padding: 6px 0 calc(16px + env(safe-area-inset-bottom));
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    max-height: 80vh;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), bottom 0.2s;
+    max-height: 85vh;
     overflow-y: auto;
   }
   .sheet-overlay.open .sheet { transform: translateX(-50%) translateY(0); }
@@ -410,9 +428,86 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
     text-align: center;
     text-transform: uppercase;
     letter-spacing: 1px;
-    margin-bottom: 10px;
+    margin-bottom: 16px;
     font-weight: 600;
   }
+  .sheet-body { padding: 0 16px; }
+  .sheet-body .row { display: flex; gap: 10px; }
+  .sheet-body .row .field { flex: 1; }
+  .sheet-body .field { margin-bottom: 12px; }
+  .sheet-body .preview { margin-top: 2px; }
+
+  /* ===== КАРТОЧКА УДАЛЕНИЯ ===== */
+  .confirm-box {
+    width: 100%;
+    max-width: 360px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 20px 18px;
+    transform: scale(0.95);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+  .confirm-overlay.open .confirm-box { transform: scale(1); }
+  .confirm-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: rgba(244, 68, 68, 0.12);
+    border: 1px solid rgba(244, 68, 68, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f44;
+  }
+  .confirm-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .confirm-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .confirm-info {
+    background: #0a0a0a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: left;
+    line-height: 1.6;
+  }
+  .confirm-info b { color: var(--text); font-weight: 600; }
+  .confirm-actions { display: flex; gap: 10px; }
+  .confirm-actions button {
+    flex: 1;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .confirm-actions button:active { opacity: 0.7; }
+  .confirm-cancel {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .confirm-delete {
+    background: #f44;
+    border: none;
+    color: #fff;
+  }
+
   .theme-list { padding: 0 12px; }
   .theme-item {
     display: flex;
@@ -451,7 +546,6 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
   }
   .theme-item.active .theme-check { opacity: 1; }
 
-  /* ===== КАСТОМНЫЙ КАЛЕНДАРЬ ===== */
   .cal-overlay {
     position: fixed;
     inset: 0;
@@ -638,7 +732,6 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
   </div>
   <div class="preview" id="preview"></div>
   <button class="btn" id="add">ДОБАВИТЬ СМЕНУ</button>
-  <button class="btn-secondary" id="cancelBtn" style="display:none">ОТМЕНА</button>
 </div>
 
 <div class="periods">
@@ -687,6 +780,67 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
     <div class="sheet-handle"></div>
     <div class="sheet-title">Тема</div>
     <div class="theme-list" id="themeList"></div>
+  </div>
+</div>
+
+<!-- Шторка редактирования смены -->
+<div class="sheet-overlay" id="editOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Редактирование смены</div>
+    <div class="sheet-body">
+      <div class="row">
+        <div class="field">
+          <label>Часы</label>
+          <input type="number" id="editHours" inputmode="decimal" placeholder="8" min="0" step="0.5">
+        </div>
+        <div class="field">
+          <label>Людей</label>
+          <input type="number" id="editPeople" inputmode="numeric" placeholder="3" min="1" step="1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Продажи, ₽</label>
+        <input type="number" id="editSales" inputmode="decimal" placeholder="50000" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>Дата</label>
+        <div class="date-display" id="editDateDisplay" role="button" tabindex="0">
+          <div class="date-display-text">
+            <span class="date-display-main" id="editDateMain">—</span>
+            <span class="date-display-sub" id="editDateSub"></span>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+        </div>
+      </div>
+      <div class="preview" id="editPreview"></div>
+      <button class="btn" id="editSave">СОХРАНИТЬ</button>
+      <button class="btn-secondary" id="editCancel">ОТМЕНА</button>
+    </div>
+  </div>
+</div>
+
+<!-- Карточка подтверждения удаления -->
+<div class="sheet-overlay confirm-overlay" id="confirmOverlay">
+  <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div class="confirm-box" id="confirmBox">
+      <div class="confirm-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+        </svg>
+      </div>
+      <div class="confirm-title">Удалить смену?</div>
+      <div class="confirm-sub">Это действие нельзя отменить</div>
+      <div class="confirm-info" id="confirmInfo"></div>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" id="confirmCancel">Отмена</button>
+        <button class="confirm-delete" id="confirmDelete">Удалить</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -741,8 +895,12 @@ const MONTHS_GEN = ['января','февраля','марта','апреля',
 const MONTHS_NOM = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 
 let shifts = [];
-let editingId = null;
 let currentDateStr = todayStr();
+let editDateStr = todayStr();
+let editId = null;
+let calTarget = 'main';
+let calViewYear, calViewMonth;
+let pendingDeleteId = null;
 
 function todayStr() {
   const d = new Date();
@@ -767,10 +925,25 @@ const toastEl = document.getElementById('toast');
 const warnEl = document.getElementById('warn');
 const importFileEl = document.getElementById('importFile');
 const addBtn = document.getElementById('add');
-const cancelBtn = document.getElementById('cancelBtn');
 const themeOverlay = document.getElementById('themeOverlay');
 const themeListEl = document.getElementById('themeList');
 const themeBtn = document.getElementById('themeBtn');
+
+const editOverlay = document.getElementById('editOverlay');
+const editHoursEl = document.getElementById('editHours');
+const editPeopleEl = document.getElementById('editPeople');
+const editSalesEl = document.getElementById('editSales');
+const editDateDisplay = document.getElementById('editDateDisplay');
+const editDateMain = document.getElementById('editDateMain');
+const editDateSub = document.getElementById('editDateSub');
+const editPreviewEl = document.getElementById('editPreview');
+const editSaveBtn = document.getElementById('editSave');
+const editCancelBtn = document.getElementById('editCancel');
+
+const confirmOverlay = document.getElementById('confirmOverlay');
+const confirmInfoEl = document.getElementById('confirmInfo');
+const confirmCancelBtn = document.getElementById('confirmCancel');
+const confirmDeleteBtn = document.getElementById('confirmDelete');
 
 const calOverlay = document.getElementById('calOverlay');
 const calGridEl = document.getElementById('calGrid');
@@ -798,6 +971,17 @@ function toast(msg, ok = true) {
   toast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
 }
 
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const updateKb = () => {
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    document.documentElement.style.setProperty('--kb', kb + 'px');
+  };
+  vv.addEventListener('resize', updateKb);
+  vv.addEventListener('scroll', updateKb);
+  updateKb();
+}
+
 /* ===== THEME ===== */
 function buildThemeList() {
   themeListEl.innerHTML = Object.entries(THEMES).map(([key, t]) => `
@@ -821,9 +1005,15 @@ function loadTheme() {
   try { const s = localStorage.getItem(THEME_KEY); return THEMES[s] ? s : 'green'; }
   catch (e) { return 'green'; }
 }
-themeBtn.addEventListener('click', () => themeOverlay.classList.add('open'));
+themeBtn.addEventListener('click', () => {
+  themeOverlay.classList.add('open');
+  document.body.classList.add('no-scroll');
+});
 themeOverlay.addEventListener('click', (e) => {
-  if (e.target === themeOverlay) themeOverlay.classList.remove('open');
+  if (e.target === themeOverlay) {
+    themeOverlay.classList.remove('open');
+    document.body.classList.remove('no-scroll');
+  }
 });
 themeListEl.addEventListener('click', (e) => {
   const item = e.target.closest('.theme-item');
@@ -831,31 +1021,36 @@ themeListEl.addEventListener('click', (e) => {
   applyTheme(item.dataset.theme);
 });
 
-/* ===== ДАТА (кастомный календарь) ===== */
-function updateDateDisplay() {
-  const [y, m, d] = currentDateStr.split('-').map(Number);
-  dateMainEl.textContent = `${d} ${MONTHS_SHORT[m-1]} ${y}`;
-  const pi = payoutInfo(currentDateStr);
-  dateSubEl.textContent = pi.period === 1 ? 'выплата 25-го' : 'выплата 10-го';
+/* ===== ДАТА ===== */
+function updateDatePair(mainEl, subEl, dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  mainEl.textContent = `${d} ${MONTHS_SHORT[m-1]} ${y}`;
+  const pi = payoutInfo(dateStr);
+  subEl.textContent = pi.period === 1 ? 'выплата 25-го' : 'выплата 10-го';
+}
+function updateMainDateDisplay() {
+  updateDatePair(dateMainEl, dateSubEl, currentDateStr);
+}
+function updateEditDateDisplay() {
+  updateDatePair(editDateMain, editDateSub, editDateStr);
 }
 
-let calViewYear, calViewMonth; // month: 0-11
-
-function openCalendar() {
-  const [y, m] = currentDateStr.split('-').map(Number);
+function openCalendar(target) {
+  calTarget = target;
+  const ds = target === 'edit' ? editDateStr : currentDateStr;
+  const [y, m] = ds.split('-').map(Number);
   calViewYear = y;
   calViewMonth = m - 1;
-  renderCalendar();
+  renderCalendar(ds);
   calOverlay.classList.add('open');
 }
 function closeCalendar() {
   calOverlay.classList.remove('open');
 }
 
-function renderCalendar() {
+function renderCalendar(selectedDateStr) {
   calMonthLabelEl.textContent = `${MONTHS_NOM[calViewMonth]} ${calViewYear}`;
   const firstDay = new Date(calViewYear, calViewMonth, 1);
-  // Понедельник = 0, воскресенье = 6
   let startWeekday = firstDay.getDay() - 1;
   if (startWeekday < 0) startWeekday = 6;
 
@@ -863,10 +1058,9 @@ function renderCalendar() {
   const daysInPrevMonth = new Date(calViewYear, calViewMonth, 0).getDate();
 
   const today = todayStr();
-  const [selY, selM, selD] = currentDateStr.split('-').map(Number);
+  const [selY, selM, selD] = selectedDateStr.split('-').map(Number);
 
   let html = '';
-  // Дни предыдущего месяца
   for (let i = startWeekday - 1; i >= 0; i--) {
     const day = daysInPrevMonth - i;
     const prevMonth = calViewMonth === 0 ? 12 : calViewMonth;
@@ -874,14 +1068,12 @@ function renderCalendar() {
     const ds = `${prevYear}-${String(prevMonth).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
     html += `<button class="cal-day other" data-date="${ds}">${day}</button>`;
   }
-  // Дни текущего месяца
   for (let day = 1; day <= daysInMonth; day++) {
     const ds = `${calViewYear}-${String(calViewMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
     const isToday = ds === today;
     const isSelected = day === selD && calViewMonth === selM - 1 && calViewYear === selY;
     html += `<button class="cal-day${isToday ? ' today' : ''}${isSelected ? ' selected' : ''}" data-date="${ds}">${day}</button>`;
   }
-  // Дни следующего месяца (добиваем до 42 ячеек или до конца недели)
   const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
   const remaining = totalCells - startWeekday - daysInMonth;
   for (let day = 1; day <= remaining; day++) {
@@ -893,39 +1085,53 @@ function renderCalendar() {
   calGridEl.innerHTML = html;
 }
 
+function applySelectedDate(ds) {
+  if (calTarget === 'edit') {
+    editDateStr = ds;
+    updateEditDateDisplay();
+    renderEditPreview();
+  } else {
+    currentDateStr = ds;
+    updateMainDateDisplay();
+    renderPreview();
+  }
+}
+
 calPrevBtn.addEventListener('click', () => {
   calViewMonth--;
   if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
-  renderCalendar();
+  renderCalendar(calTarget === 'edit' ? editDateStr : currentDateStr);
 });
 calNextBtn.addEventListener('click', () => {
   calViewMonth++;
   if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
-  renderCalendar();
+  renderCalendar(calTarget === 'edit' ? editDateStr : currentDateStr);
 });
 calGridEl.addEventListener('click', (e) => {
   const btn = e.target.closest('.cal-day');
   if (!btn || !btn.dataset.date) return;
-  currentDateStr = btn.dataset.date;
-  updateDateDisplay();
-  renderPreview();
+  applySelectedDate(btn.dataset.date);
   closeCalendar();
 });
 calTodayBtn.addEventListener('click', () => {
-  currentDateStr = todayStr();
-  const [y, m] = currentDateStr.split('-').map(Number);
+  const ds = todayStr();
+  const [y, m] = ds.split('-').map(Number);
   calViewYear = y; calViewMonth = m - 1;
-  renderCalendar();
-  updateDateDisplay();
-  renderPreview();
+  applySelectedDate(ds);
+  renderCalendar(ds);
+  closeCalendar();
 });
 calCloseBtn.addEventListener('click', closeCalendar);
 calOverlay.addEventListener('click', (e) => {
   if (e.target === calOverlay) closeCalendar();
 });
-dateDisplayEl.addEventListener('click', openCalendar);
+dateDisplayEl.addEventListener('click', () => openCalendar('main'));
 dateDisplayEl.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCalendar(); }
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCalendar('main'); }
+});
+editDateDisplay.addEventListener('click', () => openCalendar('edit'));
+editDateDisplay.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCalendar('edit'); }
 });
 
 /* ===== DATA ===== */
@@ -981,18 +1187,34 @@ function payoutInfo(dateStr) {
   };
 }
 
-function renderPreview() {
-  const h = num(hoursEl);
-  const s = num(salesEl);
-  const p = Math.round(num(peopleEl));
-  if (!h || !p) { previewEl.style.display = 'none'; return; }
-  const c = calc(h, s, p);
-  const pi = payoutInfo(currentDateStr);
-  previewEl.style.display = 'block';
-  previewEl.innerHTML =
+function renderPreviewInto(el, hours, sales, people, dateStr) {
+  if (!hours || !people) { el.style.display = 'none'; return; }
+  const c = calc(hours, sales, people);
+  const pi = payoutInfo(dateStr);
+  el.style.display = 'block';
+  el.innerHTML =
     `Смена: <b>${fmtMoney(c.total)}</b><br>` +
     `${fmtMoney(c.hourly)} часы + ${fmtMoney(c.bonus)} с продаж<br>` +
     `<span style="color:#666">${pi.period === 1 ? 'Выплата 25-го' : 'Выплата 10-го'} (${pi.date})</span>`;
+}
+
+function renderPreview() {
+  renderPreviewInto(
+    previewEl,
+    num(hoursEl),
+    num(salesEl),
+    Math.round(num(peopleEl)),
+    currentDateStr
+  );
+}
+function renderEditPreview() {
+  renderPreviewInto(
+    editPreviewEl,
+    num(editHoursEl),
+    num(editSalesEl),
+    Math.round(num(editPeopleEl)),
+    editDateStr
+  );
 }
 
 function renderList() {
@@ -1083,35 +1305,14 @@ function renderList() {
   }).join('');
 }
 
-/* ===== FORM ===== */
+/* ===== ОСНОВНАЯ ФОРМА ===== */
 function resetForm() {
   hoursEl.value = '';
   salesEl.value = '';
   peopleEl.value = '';
   currentDateStr = todayStr();
-  updateDateDisplay();
+  updateMainDateDisplay();
   previewEl.style.display = 'none';
-}
-
-function startEdit(shift) {
-  hoursEl.value = shift.hours;
-  salesEl.value = shift.sales;
-  peopleEl.value = shift.people;
-  currentDateStr = shift.date;
-  updateDateDisplay();
-  editingId = shift.id;
-  addBtn.textContent = 'СОХРАНИТЬ';
-  cancelBtn.style.display = 'block';
-  renderPreview();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  toast('Редактирование смены');
-}
-
-function cancelEdit() {
-  editingId = null;
-  addBtn.textContent = 'ДОБАВИТЬ СМЕНУ';
-  cancelBtn.style.display = 'none';
-  resetForm();
 }
 
 [hoursEl, salesEl, peopleEl].forEach(el => el.addEventListener('input', renderPreview));
@@ -1123,47 +1324,105 @@ addBtn.addEventListener('click', () => {
   if (!h || h <= 0) { toast('Введите часы', false); return; }
   if (!p || p <= 0) { toast('Введите кол-во людей', false); return; }
 
-  const data = {
+  shifts.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     date: currentDateStr,
     hours: h,
     sales: s,
     people: p
-  };
-
-  if (editingId) {
-    const idx = shifts.findIndex(sh => sh.id === editingId);
-    if (idx >= 0) {
-      shifts[idx] = { ...shifts[idx], ...data };
-      if (save()) toast('Обновлено ✓');
-    }
-  } else {
-    shifts.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      ...data
-    });
-    if (save()) toast('Сохранено ✓');
-  }
-
-  cancelEdit();
+  });
+  if (save()) toast('Сохранено ✓');
   renderList();
-  hoursEl.focus();
+  resetForm();
 });
 
-cancelBtn.addEventListener('click', cancelEdit);
+/* ===== РЕДАКТИРОВАНИЕ ===== */
+function openEdit(shift) {
+  editId = shift.id;
+  editHoursEl.value = shift.hours;
+  editPeopleEl.value = shift.people;
+  editSalesEl.value = shift.sales;
+  editDateStr = shift.date;
+  updateEditDateDisplay();
+  renderEditPreview();
+  editOverlay.classList.add('open');
+  document.body.classList.add('no-scroll');
+}
+function closeEdit() {
+  editOverlay.classList.remove('open');
+  document.body.classList.remove('no-scroll');
+  editId = null;
+  editPreviewEl.style.display = 'none';
+}
+
+[editHoursEl, editPeopleEl, editSalesEl].forEach(el =>
+  el.addEventListener('input', renderEditPreview)
+);
+
+editSaveBtn.addEventListener('click', () => {
+  const h = num(editHoursEl);
+  const s = num(editSalesEl);
+  const p = Math.round(num(editPeopleEl));
+  if (!h || h <= 0) { toast('Введите часы', false); return; }
+  if (!p || p <= 0) { toast('Введите кол-во людей', false); return; }
+
+  const idx = shifts.findIndex(sh => sh.id === editId);
+  if (idx < 0) { closeEdit(); return; }
+
+  shifts[idx] = { ...shifts[idx], date: editDateStr, hours: h, sales: s, people: p };
+  if (save()) toast('Обновлено ✓');
+  closeEdit();
+  renderList();
+});
+
+editCancelBtn.addEventListener('click', closeEdit);
+editOverlay.addEventListener('click', (e) => {
+  if (e.target === editOverlay) closeEdit();
+});
+
+/* ===== УДАЛЕНИЕ (КАРТОЧКА) ===== */
+function openConfirm(shift) {
+  pendingDeleteId = shift.id;
+  const c = calc(shift.hours, shift.sales, shift.people);
+  const pi = payoutInfo(shift.date);
+  confirmInfoEl.innerHTML =
+    `<b>${formatDate(shift.date)}</b> · ${shift.hours} ч · ${shift.people} чел<br>` +
+    `Продажи: ${fmtNum(shift.sales)} ₽<br>` +
+    `Сумма смены: <b>${fmtMoney(c.total)}</b> (→ ${pi.date})`;
+  confirmOverlay.classList.add('open');
+  document.body.classList.add('no-scroll');
+}
+function closeConfirm() {
+  confirmOverlay.classList.remove('open');
+  document.body.classList.remove('no-scroll');
+  pendingDeleteId = null;
+}
+confirmCancelBtn.addEventListener('click', closeConfirm);
+confirmOverlay.addEventListener('click', (e) => {
+  if (e.target === confirmOverlay || e.target.closest('#confirmBox') === null && e.target.classList.contains('confirm-overlay')) {
+    // no-op safety
+  }
+  if (e.target === confirmOverlay) closeConfirm();
+});
+confirmDeleteBtn.addEventListener('click', () => {
+  if (!pendingDeleteId) return;
+  shifts = shifts.filter(s => s.id !== pendingDeleteId);
+  if (save()) toast('Удалено');
+  closeConfirm();
+  renderList();
+});
 
 listEl.addEventListener('click', (e) => {
   const delBtn = e.target.closest('.del');
   if (delBtn) {
-    if (!confirm('Удалить смену?')) return;
-    shifts = shifts.filter(s => s.id !== delBtn.dataset.id);
-    if (save()) toast('Удалено');
-    renderList();
+    const shift = shifts.find(s => s.id === delBtn.dataset.id);
+    if (shift) openConfirm(shift);
     return;
   }
   const editBtn = e.target.closest('.edit');
   if (editBtn) {
     const shift = shifts.find(s => s.id === editBtn.dataset.id);
-    if (shift) startEdit(shift);
+    if (shift) openEdit(shift);
   }
 });
 
@@ -1213,7 +1472,8 @@ document.getElementById('clearBtn').addEventListener('click', () => {
 /* ===== INIT ===== */
 buildThemeList();
 applyTheme(loadTheme());
-updateDateDisplay();
+updateMainDateDisplay();
+updateEditDateDisplay();
 load();
 renderList();
 </script>
