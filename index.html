@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="green">
 <head>
+<script>
+try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.documentElement.setAttribute('data-theme', __t); } catch(e){}
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#000000">
@@ -19,6 +22,15 @@
     --accent2: #40c4ff;
     color-scheme: dark;
   }
+  [data-theme="green"]  { --accent: #00e676; --accent2: #40c4ff; }
+  [data-theme="red"]    { --accent: #ff5252; --accent2: #ff80ab; }
+  [data-theme="blue"]   { --accent: #448aff; --accent2: #00e5ff; }
+  [data-theme="cyan"]   { --accent: #00e5ff; --accent2: #448aff; }
+  [data-theme="purple"] { --accent: #b388ff; --accent2: #ff80ab; }
+  [data-theme="orange"] { --accent: #ff9100; --accent2: #ffd600; }
+  [data-theme="pink"]   { --accent: #ff4081; --accent2: #b388ff; }
+  [data-theme="yellow"] { --accent: #ffd600; --accent2: #ff9100; }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
@@ -29,14 +41,36 @@
     max-width: 480px;
     margin: 0 auto;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
   }
-  h1 {
-    font-size: 18px;
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 20px;
+  }
+  .header-title {
+    font-size: 19px;
     font-weight: 600;
-    margin: 4px 0 16px;
-    text-align: center;
-    letter-spacing: 2px;
+    letter-spacing: 0.2px;
+    margin: 0;
   }
+  .icon-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .icon-btn:active { color: var(--accent); border-color: var(--accent); }
+
   .warn {
     background: #2a1a00;
     border: 1px solid #553a00;
@@ -60,6 +94,7 @@
     margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    font-weight: 500;
   }
   input {
     width: 100%;
@@ -79,6 +114,30 @@
   .field { margin-bottom: 12px; }
   .row { display: flex; gap: 10px; }
   .row .field { flex: 1; }
+
+  /* Кастомный выбор даты */
+  .date-display {
+    width: 100%;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.2s;
+    user-select: none;
+  }
+  .date-display:active,
+  .date-display.open { border-color: var(--accent); }
+  .date-display-text { display: flex; align-items: baseline; gap: 8px; }
+  .date-display-main { font-weight: 500; }
+  .date-display-sub { font-size: 12px; color: var(--muted); }
+  .date-display svg { color: var(--muted); flex-shrink: 0; }
+
   .btn {
     width: 100%;
     background: var(--accent);
@@ -88,12 +147,26 @@
     padding: 14px;
     font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
     cursor: pointer;
     margin-top: 4px;
     transition: opacity 0.2s;
   }
   .btn:active { opacity: 0.7; }
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+  }
+  .btn-secondary:active { color: var(--text); border-color: #444; }
   .preview {
     text-align: center;
     font-size: 13px;
@@ -104,7 +177,7 @@
     border: 1px dashed var(--border);
     border-radius: 12px;
     display: none;
-    line-height: 1.6;
+    line-height: 1.7;
   }
   .preview b { color: var(--accent); font-size: 17px; }
   .section-title {
@@ -112,7 +185,8 @@
     color: var(--muted);
     text-transform: uppercase;
     margin: 22px 0 10px;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.2px;
+    font-weight: 600;
   }
   .periods {
     display: grid;
@@ -127,33 +201,34 @@
     padding: 12px 10px;
     text-align: center;
   }
-  .period-card.p2 { border-color: #1a3a4a; }
   .p-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
   .p-sub {
     font-size: 10px;
     color: var(--muted);
     margin-bottom: 8px;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
   }
   .p-amount {
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 700;
     color: var(--accent);
     margin-bottom: 2px;
   }
   .period-card.p2 .p-amount { color: var(--accent2); }
   .p-count { font-size: 11px; color: var(--muted); }
-  .menu-row { display: flex; gap: 10px; }
+  .menu-row { display: flex; gap: 8px; }
   .menu-btn {
     flex: 1;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px;
+    padding: 10px 8px;
     color: var(--text);
-    font-size: 13px;
+    font-size: 12px;
     cursor: pointer;
+    transition: background 0.15s;
+    font-weight: 500;
   }
   .menu-btn:active { background: #1a1a1a; }
   .menu-btn.danger { color: #f66; }
@@ -165,7 +240,7 @@
     font-size: 11px;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     margin: 18px 0 8px 4px;
   }
   .group-subtotal {
@@ -198,11 +273,11 @@
   .shift-right {
     display: flex;
     align-items: center;
-    margin-left: 8px;
+    margin-left: 6px;
   }
-  .shift-amount-wrap { text-align: right; }
+  .shift-amount-wrap { text-align: right; margin-right: 4px; }
   .shift-amount {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--accent);
     white-space: nowrap;
@@ -213,16 +288,21 @@
     margin-top: 2px;
     white-space: nowrap;
   }
-  .del {
+  .icon-sm {
     background: none;
     border: none;
-    color: #333;
-    font-size: 22px;
+    color: #444;
     cursor: pointer;
-    padding: 2px 4px 2px 8px;
+    padding: 5px;
     line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: color 0.15s;
   }
-  .del:active { color: #f44; }
+  .icon-sm:active { color: var(--accent); }
+  .icon-sm.del:active { color: #f44; }
   .total {
     position: fixed;
     bottom: 0;
@@ -236,6 +316,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
   .total-col {
     flex: 1;
@@ -254,12 +336,13 @@
     font-size: 10px;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     margin-bottom: 3px;
     white-space: nowrap;
+    font-weight: 500;
   }
   .total-value {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 700;
     color: var(--accent);
     white-space: nowrap;
@@ -285,11 +368,241 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .toast.err { background: #f44; color: #fff; }
+
+  .sheet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .sheet-overlay.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) translateY(100%);
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 6px 0 calc(16px + env(safe-area-inset-bottom));
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .sheet-overlay.open .sheet { transform: translateX(-50%) translateY(0); }
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    background: #333;
+    border-radius: 2px;
+    margin: 8px auto 14px;
+  }
+  .sheet-title {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .theme-list { padding: 0 12px; }
+  .theme-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 13px 12px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background 0.15s;
+    font-weight: 500;
+  }
+  .theme-item:active { background: #1a1a1a; }
+  .swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 3px #333;
+  }
+  .theme-item.active .swatch {
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent);
+  }
+  .theme-check {
+    margin-left: auto;
+    color: var(--accent);
+    font-weight: 700;
+    opacity: 0;
+    font-size: 16px;
+    transition: opacity 0.15s;
+  }
+  .theme-item.active .theme-check { opacity: 1; }
+
+  /* ===== КАСТОМНЫЙ КАЛЕНДАРЬ ===== */
+  .cal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .cal-overlay.open { opacity: 1; pointer-events: auto; }
+  .cal-box {
+    width: 100%;
+    max-width: 360px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    transform: scale(0.95);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  }
+  .cal-overlay.open .cal-box { transform: scale(1); }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .cal-month-label {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .cal-nav {
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    cursor: pointer;
+    padding: 0;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .cal-nav:active { border-color: var(--accent); color: var(--accent); }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-bottom: 4px;
+  }
+  .cal-weekday {
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 4px 0;
+    letter-spacing: 0.3px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, color 0.12s;
+    position: relative;
+  }
+  .cal-day:active { background: #1a1a1a; }
+  .cal-day.other { color: #333; }
+  .cal-day.today {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .cal-day.today::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .cal-day.selected {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+  .cal-day.selected::after { display: none; }
+  .cal-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .cal-footer-btn {
+    flex: 1;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .cal-footer-btn:active { border-color: var(--accent); color: var(--accent); }
+  .cal-footer-btn.primary {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+  .cal-footer-btn.primary:active { opacity: 0.7; }
 </style>
 </head>
 <body>
 
-<h1>ЗАРПЛАТА</h1>
+<div class="header">
+  <h1 class="header-title">Зарплата</h1>
+  <button class="icon-btn" id="themeBtn" aria-label="Выбрать тему">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2a10 10 0 1 0 0 20c1.105 0 2-.895 2-2 0-.5-.2-.95-.5-1.3-.3-.35-.5-.8-.5-1.3 0-1.1.9-2 2-2h2c3.3 0 6-2.7 6-6 0-4.4-4-8-10-8z"/>
+      <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/>
+      <circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
+      <circle cx="16.5" cy="10.5" r="1.2" fill="currentColor"/>
+    </svg>
+  </button>
+</div>
 
 <div class="warn" id="warn" style="display:none">
   ⚠️ Браузер не даёт сохранять данные. Открой файл через Chrome, или добавь на главный экран. Пока используй экспорт для бэкапа.
@@ -312,10 +625,20 @@
   </div>
   <div class="field">
     <label>Дата</label>
-    <input type="date" id="date">
+    <div class="date-display" id="dateDisplay" role="button" tabindex="0">
+      <div class="date-display-text">
+        <span class="date-display-main" id="dateMain">—</span>
+        <span class="date-display-sub" id="dateSub"></span>
+      </div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <path d="M16 2v4M8 2v4M3 10h18"/>
+      </svg>
+    </div>
   </div>
   <div class="preview" id="preview"></div>
   <button class="btn" id="add">ДОБАВИТЬ СМЕНУ</button>
+  <button class="btn-secondary" id="cancelBtn" style="display:none">ОТМЕНА</button>
 </div>
 
 <div class="periods">
@@ -358,17 +681,80 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- Шторка выбора темы -->
+<div class="sheet-overlay" id="themeOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Тема</div>
+    <div class="theme-list" id="themeList"></div>
+  </div>
+</div>
+
+<!-- Кастомный календарь -->
+<div class="cal-overlay" id="calOverlay">
+  <div class="cal-box">
+    <div class="cal-head">
+      <button class="cal-nav" id="calPrev" aria-label="Предыдущий месяц">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="cal-month-label" id="calMonthLabel">—</div>
+      <button class="cal-nav" id="calNext" aria-label="Следующий месяц">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="cal-weekdays">
+      <div class="cal-weekday">Пн</div>
+      <div class="cal-weekday">Вт</div>
+      <div class="cal-weekday">Ср</div>
+      <div class="cal-weekday">Чт</div>
+      <div class="cal-weekday">Пт</div>
+      <div class="cal-weekday">Сб</div>
+      <div class="cal-weekday">Вс</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-footer">
+      <button class="cal-footer-btn" id="calToday">Сегодня</button>
+      <button class="cal-footer-btn primary" id="calClose">Готово</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const RATE = 250;
 const PERCENT = 0.02;
-const STORAGE_KEY = 'salary_shifts_v1'; // тот же ключ — старые данные подхватятся
+const STORAGE_KEY = 'salary_shifts_v1';
+const THEME_KEY = 'salary_theme_v1';
+
+const THEMES = {
+  green:  { name: 'Зелёная',     accent: '#00e676', accent2: '#40c4ff' },
+  red:    { name: 'Красная',     accent: '#ff5252', accent2: '#ff80ab' },
+  blue:   { name: 'Синяя',       accent: '#448aff', accent2: '#00e5ff' },
+  cyan:   { name: 'Голубая',     accent: '#00e5ff', accent2: '#448aff' },
+  purple: { name: 'Фиолетовая',  accent: '#b388ff', accent2: '#ff80ab' },
+  orange: { name: 'Оранжевая',   accent: '#ff9100', accent2: '#ffd600' },
+  pink:   { name: 'Розовая',     accent: '#ff4081', accent2: '#b388ff' },
+  yellow: { name: 'Жёлтая',      accent: '#ffd600', accent2: '#ff9100' }
+};
+
+const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_NOM = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 
 let shifts = [];
+let editingId = null;
+let currentDateStr = todayStr();
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
 
 const hoursEl = document.getElementById('hours');
 const salesEl = document.getElementById('sales');
 const peopleEl = document.getElementById('people');
-const dateEl = document.getElementById('date');
+const dateDisplayEl = document.getElementById('dateDisplay');
+const dateMainEl = document.getElementById('dateMain');
+const dateSubEl = document.getElementById('dateSub');
 const previewEl = document.getElementById('preview');
 const listEl = document.getElementById('list');
 const p1totalEl = document.getElementById('p1total');
@@ -380,6 +766,19 @@ const total10El = document.getElementById('total10');
 const toastEl = document.getElementById('toast');
 const warnEl = document.getElementById('warn');
 const importFileEl = document.getElementById('importFile');
+const addBtn = document.getElementById('add');
+const cancelBtn = document.getElementById('cancelBtn');
+const themeOverlay = document.getElementById('themeOverlay');
+const themeListEl = document.getElementById('themeList');
+const themeBtn = document.getElementById('themeBtn');
+
+const calOverlay = document.getElementById('calOverlay');
+const calGridEl = document.getElementById('calGrid');
+const calMonthLabelEl = document.getElementById('calMonthLabel');
+const calPrevBtn = document.getElementById('calPrev');
+const calNextBtn = document.getElementById('calNext');
+const calTodayBtn = document.getElementById('calToday');
+const calCloseBtn = document.getElementById('calClose');
 
 function storageAvailable() {
   try {
@@ -399,6 +798,137 @@ function toast(msg, ok = true) {
   toast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
 }
 
+/* ===== THEME ===== */
+function buildThemeList() {
+  themeListEl.innerHTML = Object.entries(THEMES).map(([key, t]) => `
+    <button class="theme-item" data-theme="${key}">
+      <span class="swatch" style="background:${t.accent}"></span>
+      <span>${t.name}</span>
+      <span class="theme-check">✓</span>
+    </button>
+  `).join('');
+}
+function applyTheme(name) {
+  if (!THEMES[name]) return;
+  document.documentElement.setAttribute('data-theme', name);
+  document.querySelectorAll('.theme-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.theme === name);
+  });
+  if (HAS_STORAGE) { try { localStorage.setItem(THEME_KEY, name); } catch (e) {} }
+}
+function loadTheme() {
+  if (!HAS_STORAGE) return 'green';
+  try { const s = localStorage.getItem(THEME_KEY); return THEMES[s] ? s : 'green'; }
+  catch (e) { return 'green'; }
+}
+themeBtn.addEventListener('click', () => themeOverlay.classList.add('open'));
+themeOverlay.addEventListener('click', (e) => {
+  if (e.target === themeOverlay) themeOverlay.classList.remove('open');
+});
+themeListEl.addEventListener('click', (e) => {
+  const item = e.target.closest('.theme-item');
+  if (!item) return;
+  applyTheme(item.dataset.theme);
+});
+
+/* ===== ДАТА (кастомный календарь) ===== */
+function updateDateDisplay() {
+  const [y, m, d] = currentDateStr.split('-').map(Number);
+  dateMainEl.textContent = `${d} ${MONTHS_SHORT[m-1]} ${y}`;
+  const pi = payoutInfo(currentDateStr);
+  dateSubEl.textContent = pi.period === 1 ? 'выплата 25-го' : 'выплата 10-го';
+}
+
+let calViewYear, calViewMonth; // month: 0-11
+
+function openCalendar() {
+  const [y, m] = currentDateStr.split('-').map(Number);
+  calViewYear = y;
+  calViewMonth = m - 1;
+  renderCalendar();
+  calOverlay.classList.add('open');
+}
+function closeCalendar() {
+  calOverlay.classList.remove('open');
+}
+
+function renderCalendar() {
+  calMonthLabelEl.textContent = `${MONTHS_NOM[calViewMonth]} ${calViewYear}`;
+  const firstDay = new Date(calViewYear, calViewMonth, 1);
+  // Понедельник = 0, воскресенье = 6
+  let startWeekday = firstDay.getDay() - 1;
+  if (startWeekday < 0) startWeekday = 6;
+
+  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+  const daysInPrevMonth = new Date(calViewYear, calViewMonth, 0).getDate();
+
+  const today = todayStr();
+  const [selY, selM, selD] = currentDateStr.split('-').map(Number);
+
+  let html = '';
+  // Дни предыдущего месяца
+  for (let i = startWeekday - 1; i >= 0; i--) {
+    const day = daysInPrevMonth - i;
+    const prevMonth = calViewMonth === 0 ? 12 : calViewMonth;
+    const prevYear = calViewMonth === 0 ? calViewYear - 1 : calViewYear;
+    const ds = `${prevYear}-${String(prevMonth).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    html += `<button class="cal-day other" data-date="${ds}">${day}</button>`;
+  }
+  // Дни текущего месяца
+  for (let day = 1; day <= daysInMonth; day++) {
+    const ds = `${calViewYear}-${String(calViewMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday = ds === today;
+    const isSelected = day === selD && calViewMonth === selM - 1 && calViewYear === selY;
+    html += `<button class="cal-day${isToday ? ' today' : ''}${isSelected ? ' selected' : ''}" data-date="${ds}">${day}</button>`;
+  }
+  // Дни следующего месяца (добиваем до 42 ячеек или до конца недели)
+  const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+  const remaining = totalCells - startWeekday - daysInMonth;
+  for (let day = 1; day <= remaining; day++) {
+    const nextMonth = calViewMonth === 11 ? 1 : calViewMonth + 2;
+    const nextYear = calViewMonth === 11 ? calViewYear + 1 : calViewYear;
+    const ds = `${nextYear}-${String(nextMonth).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    html += `<button class="cal-day other" data-date="${ds}">${day}</button>`;
+  }
+  calGridEl.innerHTML = html;
+}
+
+calPrevBtn.addEventListener('click', () => {
+  calViewMonth--;
+  if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+  renderCalendar();
+});
+calNextBtn.addEventListener('click', () => {
+  calViewMonth++;
+  if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+  renderCalendar();
+});
+calGridEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.cal-day');
+  if (!btn || !btn.dataset.date) return;
+  currentDateStr = btn.dataset.date;
+  updateDateDisplay();
+  renderPreview();
+  closeCalendar();
+});
+calTodayBtn.addEventListener('click', () => {
+  currentDateStr = todayStr();
+  const [y, m] = currentDateStr.split('-').map(Number);
+  calViewYear = y; calViewMonth = m - 1;
+  renderCalendar();
+  updateDateDisplay();
+  renderPreview();
+});
+calCloseBtn.addEventListener('click', closeCalendar);
+calOverlay.addEventListener('click', (e) => {
+  if (e.target === calOverlay) closeCalendar();
+});
+dateDisplayEl.addEventListener('click', openCalendar);
+dateDisplayEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCalendar(); }
+});
+
+/* ===== DATA ===== */
 function load() {
   if (!HAS_STORAGE) return;
   try {
@@ -409,24 +939,17 @@ function load() {
     }
   } catch (e) { shifts = []; }
 }
-
 function save() {
   if (!HAS_STORAGE) { toast('Хранилище недоступно', false); return false; }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
     return true;
-  } catch (e) {
-    toast('Ошибка сохранения', false);
-    return false;
-  }
+  } catch (e) { toast('Ошибка сохранения', false); return false; }
 }
 
 function num(el) { return parseFloat(String(el.value || '').replace(',', '.')) || 0; }
 function fmtMoney(n) { return Math.round(n).toLocaleString('ru-RU') + ' ₽'; }
 function fmtNum(n) { return Math.round(n).toLocaleString('ru-RU'); }
-
-const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
-const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 
 function formatDate(str) {
   if (!str) return '';
@@ -438,11 +961,6 @@ function calc(hours, sales, people) {
   const hourly = hours * RATE;
   const bonus = people > 0 ? (sales * PERCENT) / people : 0;
   return { hourly, bonus, total: hourly + bonus };
-}
-
-function periodOf(dateStr) {
-  const d = parseInt(dateStr.split('-')[2]);
-  return d <= 15 ? 1 : 2;
 }
 
 function payoutInfo(dateStr) {
@@ -469,8 +987,7 @@ function renderPreview() {
   const p = Math.round(num(peopleEl));
   if (!h || !p) { previewEl.style.display = 'none'; return; }
   const c = calc(h, s, p);
-  const dateStr = dateEl.value || new Date().toISOString().slice(0,10);
-  const pi = payoutInfo(dateStr);
+  const pi = payoutInfo(currentDateStr);
   previewEl.style.display = 'block';
   previewEl.innerHTML =
     `Смена: <b>${fmtMoney(c.total)}</b><br>` +
@@ -488,10 +1005,7 @@ function renderList() {
     return;
   }
 
-  // Общие отдельные итоги по 1–15 и 16–31
   let sum25 = 0, sum10 = 0, cnt25 = 0, cnt10 = 0;
-
-  // Группируем по месяцу и периоду, чтобы у каждой выплаты был свой подытог
   const groupsMap = new Map();
 
   shifts.forEach(s => {
@@ -525,16 +1039,11 @@ function renderList() {
   total25El.textContent = fmtMoney(sum25);
   total10El.textContent = fmtMoney(sum10);
 
-  const groups = [...groupsMap.values()].sort((a, b) => {
-    // Сначала более новые выплаты сверху
-    return b.sortKey.localeCompare(a.sortKey);
-  });
+  const groups = [...groupsMap.values()].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
 
   listEl.innerHTML = groups.map(g => {
     const monthName = MONTHS_GEN[g.month - 1];
     const range = g.period === 1 ? '1–15' : '16–31';
-    const payLabel = g.period === 1 ? 'выплата 25-' : 'выплата 10-';
-    const payDay = g.period === 1 ? 'го' : 'го';
     const headerTitle = `${range} ${monthName} · ${g.period === 1 ? 'выплата 25-го' : 'выплата 10-го'} (${g.payoutDate})`;
 
     const itemsHtml = g.items
@@ -550,7 +1059,16 @@ function renderList() {
               <div class="shift-amount">${fmtMoney(s.calc.total)}</div>
               <div class="shift-pay">→ ${s.payoutDate}</div>
             </div>
-            <button class="del" data-id="${s.id}" aria-label="Удалить">×</button>
+            <button class="icon-sm edit" data-id="${s.id}" aria-label="Редактировать">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+              </svg>
+            </button>
+            <button class="icon-sm del" data-id="${s.id}" aria-label="Удалить">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
           </div>
         </div>
       `).join('');
@@ -565,41 +1083,91 @@ function renderList() {
   }).join('');
 }
 
-[hoursEl, salesEl, peopleEl, dateEl].forEach(el => el.addEventListener('input', renderPreview));
+/* ===== FORM ===== */
+function resetForm() {
+  hoursEl.value = '';
+  salesEl.value = '';
+  peopleEl.value = '';
+  currentDateStr = todayStr();
+  updateDateDisplay();
+  previewEl.style.display = 'none';
+}
 
-document.getElementById('add').addEventListener('click', () => {
+function startEdit(shift) {
+  hoursEl.value = shift.hours;
+  salesEl.value = shift.sales;
+  peopleEl.value = shift.people;
+  currentDateStr = shift.date;
+  updateDateDisplay();
+  editingId = shift.id;
+  addBtn.textContent = 'СОХРАНИТЬ';
+  cancelBtn.style.display = 'block';
+  renderPreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('Редактирование смены');
+}
+
+function cancelEdit() {
+  editingId = null;
+  addBtn.textContent = 'ДОБАВИТЬ СМЕНУ';
+  cancelBtn.style.display = 'none';
+  resetForm();
+}
+
+[hoursEl, salesEl, peopleEl].forEach(el => el.addEventListener('input', renderPreview));
+
+addBtn.addEventListener('click', () => {
   const h = num(hoursEl);
   const s = num(salesEl);
   const p = Math.round(num(peopleEl));
   if (!h || h <= 0) { toast('Введите часы', false); return; }
   if (!p || p <= 0) { toast('Введите кол-во людей', false); return; }
 
-  shifts.push({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    date: dateEl.value || new Date().toISOString().slice(0, 10),
+  const data = {
+    date: currentDateStr,
     hours: h,
     sales: s,
     people: p
-  });
-  if (save()) toast('Сохранено ✓');
-  renderList();
+  };
 
-  hoursEl.value = '';
-  salesEl.value = '';
-  peopleEl.value = '';
-  previewEl.style.display = 'none';
+  if (editingId) {
+    const idx = shifts.findIndex(sh => sh.id === editingId);
+    if (idx >= 0) {
+      shifts[idx] = { ...shifts[idx], ...data };
+      if (save()) toast('Обновлено ✓');
+    }
+  } else {
+    shifts.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      ...data
+    });
+    if (save()) toast('Сохранено ✓');
+  }
+
+  cancelEdit();
+  renderList();
   hoursEl.focus();
 });
 
+cancelBtn.addEventListener('click', cancelEdit);
+
 listEl.addEventListener('click', (e) => {
-  const btn = e.target.closest('.del');
-  if (!btn) return;
-  if (!confirm('Удалить смену?')) return;
-  shifts = shifts.filter(s => s.id !== btn.dataset.id);
-  if (save()) toast('Удалено');
-  renderList();
+  const delBtn = e.target.closest('.del');
+  if (delBtn) {
+    if (!confirm('Удалить смену?')) return;
+    shifts = shifts.filter(s => s.id !== delBtn.dataset.id);
+    if (save()) toast('Удалено');
+    renderList();
+    return;
+  }
+  const editBtn = e.target.closest('.edit');
+  if (editBtn) {
+    const shift = shifts.find(s => s.id === editBtn.dataset.id);
+    if (shift) startEdit(shift);
+  }
 });
 
+/* ===== IO ===== */
 document.getElementById('exportBtn').addEventListener('click', () => {
   const data = JSON.stringify(shifts, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
@@ -642,7 +1210,10 @@ document.getElementById('clearBtn').addEventListener('click', () => {
   renderList();
 });
 
-dateEl.value = new Date().toISOString().slice(0, 10);
+/* ===== INIT ===== */
+buildThemeList();
+applyTheme(loadTheme());
+updateDateDisplay();
 load();
 renderList();
 </script>
