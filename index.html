@@ -437,7 +437,6 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
   .sheet-body .field { margin-bottom: 12px; }
   .sheet-body .preview { margin-top: 2px; }
 
-  /* ===== КАРТОЧКА УДАЛЕНИЯ ===== */
   .confirm-box {
     width: 100%;
     max-width: 360px;
@@ -737,13 +736,13 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
 <div class="periods">
   <div class="period-card">
     <div class="p-title">1–15 числа</div>
-    <div class="p-sub">выплата 25-го</div>
+    <div class="p-sub" id="p1sub">выплата 25-го</div>
     <div class="p-amount" id="p1total">0 ₽</div>
     <div class="p-count" id="p1count">смен: 0</div>
   </div>
   <div class="period-card p2">
     <div class="p-title">16–31 числа</div>
-    <div class="p-sub">выплата 10-го</div>
+    <div class="p-sub" id="p2sub">выплата 10-го</div>
     <div class="p-amount" id="p2total">0 ₽</div>
     <div class="p-count" id="p2count">смен: 0</div>
   </div>
@@ -762,19 +761,18 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
 
 <div class="total">
   <div class="total-col">
-    <span class="total-label">25 числа · 1–15</span>
+    <span class="total-label" id="total25label">25 числа · 1–15</span>
     <span class="total-value" id="total25">0 ₽</span>
   </div>
   <div class="total-divider"></div>
   <div class="total-col right">
-    <span class="total-label">10 числа · 16–31</span>
+    <span class="total-label" id="total10label">10 числа · 16–31</span>
     <span class="total-value p2" id="total10">0 ₽</span>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<!-- Шторка выбора темы -->
 <div class="sheet-overlay" id="themeOverlay">
   <div class="sheet">
     <div class="sheet-handle"></div>
@@ -783,7 +781,6 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
   </div>
 </div>
 
-<!-- Шторка редактирования смены -->
 <div class="sheet-overlay" id="editOverlay">
   <div class="sheet">
     <div class="sheet-handle"></div>
@@ -823,7 +820,6 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
   </div>
 </div>
 
-<!-- Карточка подтверждения удаления -->
 <div class="sheet-overlay confirm-overlay" id="confirmOverlay">
   <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;">
     <div class="confirm-box" id="confirmBox">
@@ -844,7 +840,6 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
   </div>
 </div>
 
-<!-- Кастомный календарь -->
 <div class="cal-overlay" id="calOverlay">
   <div class="cal-box">
     <div class="cal-head">
@@ -919,8 +914,12 @@ const p1totalEl = document.getElementById('p1total');
 const p1countEl = document.getElementById('p1count');
 const p2totalEl = document.getElementById('p2total');
 const p2countEl = document.getElementById('p2count');
+const p1subEl = document.getElementById('p1sub');
+const p2subEl = document.getElementById('p2sub');
 const total25El = document.getElementById('total25');
 const total10El = document.getElementById('total10');
+const total25LabelEl = document.getElementById('total25label');
+const total10LabelEl = document.getElementById('total10label');
 const toastEl = document.getElementById('toast');
 const warnEl = document.getElementById('warn');
 const importFileEl = document.getElementById('importFile');
@@ -1187,6 +1186,43 @@ function payoutInfo(dateStr) {
   };
 }
 
+/* ===== ГРУППЫ ПО ВЫПЛАТАМ ===== */
+function computeGroups() {
+  const map = new Map();
+  shifts.forEach(s => {
+    const c = calc(s.hours, s.sales, s.people);
+    const pi = payoutInfo(s.date);
+    const [y, m] = s.date.split('-');
+    const key = `${y}-${m}-${pi.period}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        year: Number(y),
+        month: Number(m),
+        period: pi.period,
+        payoutDate: pi.date,
+        sortKey: pi.sortKey,
+        items: [],
+        subtotal: 0
+      });
+    }
+    const g = map.get(key);
+    g.items.push({ ...s, calc: c, payoutDate: pi.date });
+    g.subtotal += c.total;
+  });
+  return [...map.values()].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+}
+
+/* Ближайшая выплата для периода: сначала будущие (самая ранняя), иначе самая свежая из прошедших */
+function pickNearest(groups, period, today) {
+  const list = groups.filter(g => g.period === period);
+  if (!list.length) return null;
+  const future = list
+    .filter(g => g.sortKey >= today)
+    .sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  if (future.length) return future[0];
+  return list.slice().sort((a, b) => b.sortKey.localeCompare(a.sortKey))[0];
+}
+
 function renderPreviewInto(el, hours, sales, people, dateStr) {
   if (!hours || !people) { el.style.display = 'none'; return; }
   const c = calc(hours, sales, people);
@@ -1199,60 +1235,36 @@ function renderPreviewInto(el, hours, sales, people, dateStr) {
 }
 
 function renderPreview() {
-  renderPreviewInto(
-    previewEl,
-    num(hoursEl),
-    num(salesEl),
-    Math.round(num(peopleEl)),
-    currentDateStr
-  );
+  renderPreviewInto(previewEl, num(hoursEl), num(salesEl), Math.round(num(peopleEl)), currentDateStr);
 }
 function renderEditPreview() {
-  renderPreviewInto(
-    editPreviewEl,
-    num(editHoursEl),
-    num(editSalesEl),
-    Math.round(num(editPeopleEl)),
-    editDateStr
-  );
+  renderPreviewInto(editPreviewEl, num(editHoursEl), num(editSalesEl), Math.round(num(editPeopleEl)), editDateStr);
 }
 
 function renderList() {
+  const groups = computeGroups();
+
   if (!shifts.length) {
     listEl.innerHTML = '<div class="empty">Пока нет смен</div>';
     p1totalEl.textContent = '0 ₽'; p1countEl.textContent = 'смен: 0';
     p2totalEl.textContent = '0 ₽'; p2countEl.textContent = 'смен: 0';
     total25El.textContent = '0 ₽';
     total10El.textContent = '0 ₽';
+    p1subEl.textContent = 'выплата 25-го';
+    p2subEl.textContent = 'выплата 10-го';
+    total25LabelEl.textContent = '25 числа · 1–15';
+    total10LabelEl.textContent = '10 числа · 16–31';
     return;
   }
 
-  let sum25 = 0, sum10 = 0, cnt25 = 0, cnt10 = 0;
-  const groupsMap = new Map();
+  const today = todayStr();
+  const p1 = pickNearest(groups, 1, today);
+  const p2 = pickNearest(groups, 2, today);
 
-  shifts.forEach(s => {
-    const c = calc(s.hours, s.sales, s.people);
-    const pi = payoutInfo(s.date);
-    if (pi.period === 1) { sum25 += c.total; cnt25++; }
-    else { sum10 += c.total; cnt10++; }
-
-    const [y, m] = s.date.split('-');
-    const key = `${y}-${m}-${pi.period}`;
-    if (!groupsMap.has(key)) {
-      groupsMap.set(key, {
-        year: Number(y),
-        month: Number(m),
-        period: pi.period,
-        payoutDate: pi.date,
-        sortKey: pi.sortKey,
-        items: [],
-        subtotal: 0
-      });
-    }
-    const g = groupsMap.get(key);
-    g.items.push({ ...s, calc: c, payoutDate: pi.date });
-    g.subtotal += c.total;
-  });
+  const sum25 = p1 ? p1.subtotal : 0;
+  const cnt25 = p1 ? p1.items.length : 0;
+  const sum10 = p2 ? p2.subtotal : 0;
+  const cnt10 = p2 ? p2.items.length : 0;
 
   p1totalEl.textContent = fmtMoney(sum25);
   p1countEl.textContent = 'смен: ' + cnt25;
@@ -1261,7 +1273,10 @@ function renderList() {
   total25El.textContent = fmtMoney(sum25);
   total10El.textContent = fmtMoney(sum10);
 
-  const groups = [...groupsMap.values()].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+  p1subEl.textContent = p1 ? ('выплата ' + p1.payoutDate) : 'выплата 25-го';
+  p2subEl.textContent = p2 ? ('выплата ' + p2.payoutDate) : 'выплата 10-го';
+  total25LabelEl.textContent = (p1 ? p1.payoutDate : '25 числа') + ' · 1–15';
+  total10LabelEl.textContent = (p2 ? p2.payoutDate : '10 числа') + ' · 16–31';
 
   listEl.innerHTML = groups.map(g => {
     const monthName = MONTHS_GEN[g.month - 1];
@@ -1380,7 +1395,7 @@ editOverlay.addEventListener('click', (e) => {
   if (e.target === editOverlay) closeEdit();
 });
 
-/* ===== УДАЛЕНИЕ (КАРТОЧКА) ===== */
+/* ===== УДАЛЕНИЕ ===== */
 function openConfirm(shift) {
   pendingDeleteId = shift.id;
   const c = calc(shift.hours, shift.sales, shift.people);
@@ -1399,9 +1414,6 @@ function closeConfirm() {
 }
 confirmCancelBtn.addEventListener('click', closeConfirm);
 confirmOverlay.addEventListener('click', (e) => {
-  if (e.target === confirmOverlay || e.target.closest('#confirmBox') === null && e.target.classList.contains('confirm-overlay')) {
-    // no-op safety
-  }
   if (e.target === confirmOverlay) closeConfirm();
 });
 confirmDeleteBtn.addEventListener('click', () => {
