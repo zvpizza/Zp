@@ -1168,13 +1168,15 @@ function calc(hours, sales, people) {
   return { hourly, bonus, total: hourly + bonus };
 }
 
+/* Ключ выплаты: конкретная дата выплаты */
 function payoutInfo(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
   if (d <= 15) {
+    const payYear = y, payMonth = m, payDay = 25;
     return {
       period: 1,
       date: `25.${String(m).padStart(2,'0')}`,
-      sortKey: `${y}-${String(m).padStart(2,'0')}-25`
+      key: `${payYear}-${String(payMonth).padStart(2,'0')}-${String(payDay).padStart(2,'0')}`
     };
   }
   let nm = m + 1, ny = y;
@@ -1182,37 +1184,36 @@ function payoutInfo(dateStr) {
   return {
     period: 2,
     date: `10.${String(nm).padStart(2,'0')}`,
-    sortKey: `${ny}-${String(nm).padStart(2,'0')}-10`
+    key: `${ny}-${String(nm).padStart(2,'0')}-10`
   };
 }
 
-/* ===== ГРУППЫ ПО ВЫПЛАТАМ ===== */
+/* Группировка строго по дате выплаты (а не по месяцу смены) */
 function computeGroups() {
   const map = new Map();
   shifts.forEach(s => {
     const c = calc(s.hours, s.sales, s.people);
     const pi = payoutInfo(s.date);
-    const [y, m] = s.date.split('-');
-    const key = `${y}-${m}-${pi.period}`;
-    if (!map.has(key)) {
-      map.set(key, {
-        year: Number(y),
-        month: Number(m),
+    if (!map.has(pi.key)) {
+      const [py, pm] = pi.key.split('-').map(Number);
+      map.set(pi.key, {
+        payoutYear: py,
+        payoutMonth: pm,
         period: pi.period,
         payoutDate: pi.date,
-        sortKey: pi.sortKey,
+        sortKey: pi.key,
         items: [],
         subtotal: 0
       });
     }
-    const g = map.get(key);
+    const g = map.get(pi.key);
     g.items.push({ ...s, calc: c, payoutDate: pi.date });
     g.subtotal += c.total;
   });
   return [...map.values()].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
 }
 
-/* Ближайшая выплата для периода: сначала будущие (самая ранняя), иначе самая свежая из прошедших */
+/* Ближайшая выплата для периода: будущая (самая ранняя), иначе самая свежая */
 function pickNearest(groups, period, today) {
   const list = groups.filter(g => g.period === period);
   if (!list.length) return null;
@@ -1279,7 +1280,7 @@ function renderList() {
   total10LabelEl.textContent = (p2 ? p2.payoutDate : '10 числа') + ' · 16–31';
 
   listEl.innerHTML = groups.map(g => {
-    const monthName = MONTHS_GEN[g.month - 1];
+    const monthName = MONTHS_GEN[g.payoutMonth - 1];
     const range = g.period === 1 ? '1–15' : '16–31';
     const headerTitle = `${range} ${monthName} · ${g.period === 1 ? 'выплата 25-го' : 'выплата 10-го'} (${g.payoutDate})`;
 
