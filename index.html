@@ -1188,17 +1188,17 @@ function payoutInfo(dateStr) {
   };
 }
 
-/* Группировка строго по дате выплаты (а не по месяцу смены) */
+/* Группировка строго по дате выплаты, но месяц берём от смены */
 function computeGroups() {
   const map = new Map();
   shifts.forEach(s => {
     const c = calc(s.hours, s.sales, s.people);
     const pi = payoutInfo(s.date);
+    const [sy, sm] = s.date.split('-').map(Number);
     if (!map.has(pi.key)) {
-      const [py, pm] = pi.key.split('-').map(Number);
       map.set(pi.key, {
-        payoutYear: py,
-        payoutMonth: pm,
+        shiftYear: sy,
+        shiftMonth: sm,
         period: pi.period,
         payoutDate: pi.date,
         sortKey: pi.key,
@@ -1274,15 +1274,23 @@ function renderList() {
   total25El.textContent = fmtMoney(sum25);
   total10El.textContent = fmtMoney(sum10);
 
-  p1subEl.textContent = p1 ? ('выплата ' + p1.payoutDate) : 'выплата 25-го';
-  p2subEl.textContent = p2 ? ('выплата ' + p2.payoutDate) : 'выплата 10-го';
-  total25LabelEl.textContent = (p1 ? p1.payoutDate : '25 числа') + ' · 1–15';
-  total10LabelEl.textContent = (p2 ? p2.payoutDate : '10 числа') + ' · 16–31';
+  p1subEl.textContent = p1
+    ? `${MONTHS_SHORT[p1.shiftMonth-1]} · выплата ${p1.payoutDate}`
+    : 'выплата 25-го';
+  p2subEl.textContent = p2
+    ? `${MONTHS_SHORT[p2.shiftMonth-1]} · выплата ${p2.payoutDate}`
+    : 'выплата 10-го';
+  total25LabelEl.textContent = p1
+    ? `${p1.payoutDate} · 1–15 ${MONTHS_SHORT[p1.shiftMonth-1]}`
+    : '25 числа · 1–15';
+  total10LabelEl.textContent = p2
+    ? `${p2.payoutDate} · 16–31 ${MONTHS_SHORT[p2.shiftMonth-1]}`
+    : '10 числа · 16–31';
 
   listEl.innerHTML = groups.map(g => {
-    const monthName = MONTHS_GEN[g.payoutMonth - 1];
+    const monthName = MONTHS_GEN[g.shiftMonth - 1];
     const range = g.period === 1 ? '1–15' : '16–31';
-    const headerTitle = `${range} ${monthName} · ${g.period === 1 ? 'выплата 25-го' : 'выплата 10-го'} (${g.payoutDate})`;
+    const headerTitle = `${range} ${monthName} ${g.shiftYear} · ${g.period === 1 ? 'выплата 25-го' : 'выплата 10-го'} (${g.payoutDate})`;
 
     const itemsHtml = g.items
       .sort((a, b) => b.date.localeCompare(a.date))
