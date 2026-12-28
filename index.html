@@ -267,6 +267,7 @@ try { var __t = localStorage.getItem('salary_theme_v1'); if (__t) document.docum
     color: #ccc;
     text-transform: none;
     letter-spacing: 0;
+    white-space: nowrap;
   }
   .shift {
     display: flex;
@@ -1168,15 +1169,16 @@ function calc(hours, sales, people) {
   return { hourly, bonus, total: hourly + bonus };
 }
 
-/* Ключ выплаты: конкретная дата выплаты */
+/* Ключ выплаты: конкретная дата выплаты.
+   Для 1–15: 25-е текущего месяца смены.
+   Для 16–31: 10-е СЛЕДУЮЩЕГО месяца. */
 function payoutInfo(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
   if (d <= 15) {
-    const payYear = y, payMonth = m, payDay = 25;
     return {
       period: 1,
       date: `25.${String(m).padStart(2,'0')}`,
-      key: `${payYear}-${String(payMonth).padStart(2,'0')}-${String(payDay).padStart(2,'0')}`
+      key: `${y}-${String(m).padStart(2,'0')}-25`
     };
   }
   let nm = m + 1, ny = y;
@@ -1188,7 +1190,7 @@ function payoutInfo(dateStr) {
   };
 }
 
-/* Группировка строго по дате выплаты, но месяц берём от смены */
+/* Группировка строго по ключу выплаты (месяц смены внутри группы у 16–31 один и тот же) */
 function computeGroups() {
   const map = new Map();
   shifts.forEach(s => {
@@ -1258,6 +1260,10 @@ function renderList() {
     return;
   }
 
+  /* Самая свежая существующая выплата каждого периода:
+     у 1–15 берём максимальный ключ (ближайшая/последняя 25-я),
+     у 16–31 — максимальный ключ (ближайшая/последняя 10-я).
+     При этом НЕ смешиваем разные месяцы — каждый месяц это отдельная группа. */
   const today = todayStr();
   const p1 = pickNearest(groups, 1, today);
   const p2 = pickNearest(groups, 2, today);
